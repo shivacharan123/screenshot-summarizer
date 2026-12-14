@@ -54,7 +54,7 @@ def get_greeting():
 # -------------------------------------------------
 # 🛠️ CORE FUNCTIONS
 # -------------------------------------------------
-SCREENSHOT_DIR = Path(r"C:\Users\shiva\OneDrive\Pictures\Screenshots")
+SCREENSHOT_DIR = Path(os.getenv("SCREENSHOT_DIR") or Path.home() / "Pictures" / "Screenshots")
 
 def safe_load_image(path, retries=3, delay=0.5):
     for _ in range(retries):
@@ -84,24 +84,24 @@ with st.sidebar:
     st.markdown("---")
     mode = st.radio(
         "🛠️ Work Mode",
-        ["📂 Auto-Scan Local", "📤 Manual Upload"],
+        ["📤 Manual Upload", "📂 Auto-Scan Local"],
         help="Choose how you want to ingest the screenshot."
     )
-    st.info("💡 Tip: Press `Win + Shift + S` to take a screenshot, then click Scan.")
+    st.info("OCR runs here. Extracted text and follow-up questions go to Groq. Use non-sensitive images only.")
 
 # -------------------------------------------------
 # 🏠 MAIN INTERFACE
 # -------------------------------------------------
 col_title, col_time = st.columns([3, 1])
 with col_title:
-    st.title(f"☀️ {get_greeting()}, Shiva")
+    st.title(f"☀️ {get_greeting()}")
     st.caption("Intelligence engine for rapid screenshot analysis and document synthesis.")
 
 # Metrics Row
 m1, m2, m3 = st.columns(3)
 m1.metric("Status", "Ready", "Optimal")
-m2.metric("Intelligence", "GPT-4o / OCR-v2")
-m3.metric("Storage", "Local Sync" if "Auto-Scan" in mode else "Cloud Temp")
+m2.metric("Intelligence", "Groq / Tesseract")
+m3.metric("Storage", "Local Sync" if "Auto-Scan" in mode else "Temporary file")
 
 st.divider()
 
@@ -122,9 +122,10 @@ else:
     uploaded_file = st.file_uploader("Drop professional document/screenshot here", type=["png", "jpg", "jpeg"])
     if uploaded_file:
         image_to_process = Image.open(uploaded_file).convert("RGB")
-        with tempfile.NamedTemporaryFile(delete=False, suffix=".png") as tmp:
-            image_to_process.save(tmp.name)
-            source_path = tmp.name
+        with tempfile.TemporaryDirectory() as temp_dir:
+            source_path = str(Path(temp_dir) / "capture.png")
+            image_to_process.save(source_path)
+            uploaded_text = extract_text(source_path)
 
 # -------------------------------------------------
 # 📊 ANALYSIS VIEW
@@ -139,7 +140,7 @@ if image_to_process:
     with data_col:
         with st.status("🚀 Processing Document...", expanded=True) as status:
             st.write("Extracting raw text via OCR...")
-            raw_text = extract_text(source_path)
+            raw_text = uploaded_text if "Manual Upload" in mode else extract_text(source_path)
             
             st.write("Synthesizing key insights...")
             summary_result = summarize_text(raw_text)

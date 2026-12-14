@@ -1,7 +1,15 @@
+import os
+from pathlib import Path
+
 import cv2
 import pytesseract
 
-pytesseract.pytesseract.tesseract_cmd = r"C:\Program Files\Tesseract-OCR\tesseract.exe"
+windows_install = Path(r"C:\Program Files\Tesseract-OCR\tesseract.exe")
+if os.getenv("TESSERACT_CMD"):
+    pytesseract.pytesseract.tesseract_cmd = os.environ["TESSERACT_CMD"]
+elif os.name == "nt" and windows_install.is_file():
+    pytesseract.pytesseract.tesseract_cmd = str(windows_install)
+
 
 def extract_text(image_path: str) -> str:
     img = cv2.imread(image_path)
