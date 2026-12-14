@@ -1,5 +1,7 @@
 # Screenshot Summarizer
 
+[![Unit tests](https://github.com/shivacharan123/screenshot-summarizer/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/shivacharan123/screenshot-summarizer/actions/workflows/tests.yml)
+
 Turn a screenshot into searchable text and a short summary. Upload a PNG or JPEG, compare the OCR result with the image and ask a follow-up question in Streamlit.
 
 **[Explore a sample screenshot](https://shivacharan123.github.io/shiva_charan_gaddala.github.io/demos/screenshot.html)** · See how a short version number can disappear during OCR cleanup. The walkthrough uses fixed examples.
